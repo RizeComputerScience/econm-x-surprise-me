@@ -701,7 +701,7 @@ function quizNext() {
 }
 /** After the questions: the next night (or the last customer, or the results). */
 function quizDone() {
-  if (state.yourTurn) { state.overlay = null; state.leaving = null; state.phase = 'idle'; state.cur = null; state.gained = rankFor().title; scene = 'results'; state.overlayT0 = state.t; sfx.night(); return; }
+  if (state.yourTurn) { state.overlay = null; state.leaving = null; state.phase = 'idle'; state.cur = null; state.gained = rankFor().title; scene = 'results'; state.overlayT0 = state.t; sfx.night(); usageMark('finish'); return; }
   if (state.night === NIGHTS.length - 1) openYou(); else { startNight(state.night + 1); sfx.page(); }
 }
 /** Something on sale that the tips now buy, and the shop not yet seen: the button asks to be noticed. */
@@ -1141,7 +1141,9 @@ const scenes = {
     draw() { drawResults(); },
   },
 };
-function startGame() { reset(); scene = 'play'; startNight(0); sfx.page(); }
+function startGame() { reset(); scene = 'play'; startNight(0); sfx.page(); usageMark('start'); }
+/** Rize's usage counter, when it loaded; a page without it (offline, blocked) plays on and never throws. */
+function usageMark(ev) { try { if (window.rizeUsage && window.rizeUsage.mark) window.rizeUsage.mark(ev); } catch (_) {} }
 function handlePointer() {
   while (pq.length) {
     const e = pq.shift();
@@ -3247,6 +3249,7 @@ last = clock.now();
 if (params.get('manual') === '1') drawFrame();
 else { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>
+<script src="selfcheck.js"></script>
 <script src="https://rizecomputerscience.github.io/rize-usage/rize-usage.js" defer></script>
 </body>
 </html>
